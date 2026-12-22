@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartStaff - Staffing Management System">
+  <title>SmartStaff | Staffing Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><div><b>SmartStaff</b><small>WORKFORCE PORTAL</small></div></div>
+    <p class="nav-label">WORKSPACE</p>
+    <a class="nav-link active" href="#dashboard">▦ &nbsp; Dashboard</a>
+    <a class="nav-link" href="#staff">♙ &nbsp; Staff Directory</a>
+    <a class="nav-link" href="#add-staff">＋ &nbsp; Add Staff</a>
+    <div class="sidebar-note"><b>People first.</b><p>Organise your team, track your workforce and keep every record in one place.</p></div>
+    <div class="sidebar-footer">SMARTSTAFF v1.0<br>College Mini Project</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow">WORKFORCE OVERVIEW</p><h1>Staffing Dashboard</h1><p class="subheading">A clear view of your people and organisation.</p></div>
+      <div class="top-actions"><span class="today" id="today"></span><button class="button primary" id="topAdd">＋ Add staff member</button></div>
+    </header>
+
+    <section id="dashboard">
+      <div class="welcome"><div><span class="welcome-tag">SMART WORKFORCE • SIMPLE MANAGEMENT</span><h2>Great teams start with<br>great organisation.</h2><p>Manage staff details, departments and employment status from one dashboard.</p></div><div class="welcome-art" aria-hidden="true"><span>✦</span><span>♙</span><span>✧</span></div></div>
+      <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Team overview</h2></div><span class="live-label"><i></i> Live local data</span></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Total employees</span><span class="stat-icon">♙</span></div><strong id="totalCount">0</strong><small>Registered staff members</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Active employees</span><span class="stat-icon green">✓</span></div><strong id="activeCount">0</strong><small>Currently active</small></article>
+        <article class="stat-card"><div class="stat-top"><span>On leave</span><span class="stat-icon amber">◷</span></div><strong id="leaveCount">0</strong><small>Marked as on leave</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Departments</span><span class="stat-icon purple">▤</span></div><strong id="departmentCount">0</strong><small>Unique departments</small></article>
+      </div>
+    </section>
+
+    <section class="panel" id="staff">
+      <div class="panel-heading"><div><p class="eyebrow">PEOPLE DIRECTORY</p><h2>Staff members</h2><p class="subheading">Search, update and manage your employee records.</p></div><button class="button primary" id="panelAdd">＋ Add staff</button></div>
+      <div class="toolbar"><input id="searchInput" type="search" placeholder="Search name, staff ID or email..." aria-label="Search staff"><select id="departmentFilter" aria-label="Filter by department"><option value="">All departments</option></select><select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option>Active</option><option>On Leave</option><option>Inactive</option></select><button class="button outline" id="exportTable">↓ Export</button></div>
+      <div class="table-wrap"><table><thead><tr><th>STAFF MEMBER</th><th>DEPARTMENT</th><th>ROLE</th><th>JOINED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="staffTable"></tbody></table><div id="emptyState" class="empty-state" hidden><div>♙</div><b>No staff members found</b><p>Add a new staff member or change your search filters.</p></div></div>
+    </section>
+
+    <section class="panel form-panel" id="add-staff">
+      <div class="panel-heading"><div><p class="eyebrow">STAFF RECORD</p><h2 id="formTitle">Add a staff member</h2><p class="subheading">Enter the details below to create an employee record.</p></div><span class="form-badge">NEW RECORD</span></div>
+      <form id="staffForm">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <label>Full name<input id="name" required maxlength="70" placeholder="e.g. Ananya Kumar"></label>
+          <label>Email address<input id="email" type="email" required maxlength="100" placeholder="name@example.com"></label>
+          <label>Phone number<input id="phone" type="tel" required maxlength="20" placeholder="+91 98765 43210"></label>
+          <label>Department<input id="department" required maxlength="50" placeholder="e.g. Human Resources"></label>
+          <label>Job role<input id="role" required maxlength="60" placeholder="e.g. HR Executive"></label>
+          <label>Joining date<input id="joinDate" type="date" required></label>
+          <label>Monthly salary (₹)<input id="salary" type="number" min="0" step="0.01" required placeholder="25000"></label>
+          <label>Employment status<select id="status" required><option>Active</option><option>On Leave</option><option>Inactive</option></select></label>
+        </div>
+        <div class="form-actions"><button type="reset" class="button outline" id="resetBtn">Clear form</button><button type="submit" class="button primary" id="saveBtn">Save staff member</button></div>
+      </form>
+      <p id="message" class="message" role="status"></p>
+    </section>
+    <footer>SmartStaff · Staffing Management System · Built with HTML, CSS & JavaScript</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
