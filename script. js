@@ -1,0 +1,164 @@
+const STORAGE_KEY = "smartstaff_employees_v1";
+const $ = (id) => document.getElementById(id);
+
+const sampleStaff = [
+  {id:"STF-1001",name:"Ananya Kumar",email:"ananya@example.com",phone:"+91 98765 43210",department:"Human Resources",role:"HR Executive",joinDate:"2024-06-12",salary:32000,status:"Active"},
+  {id:"STF-1002",name:"Arjun Raj",email:"arjun@example.com",phone:"+91 98765 12345",department:"Technology",role:"Web Developer",joinDate:"2023-11-03",salary:45000,status:"Active"},
+  {id:"STF-1003",name:"Meera S",email:"meera@example.com",phone:"+91 91234 56780",department:"Finance",role:"Accountant",joinDate:"2024-02-19",salary:36000,status:"On Leave"},
+  {id:"STF-1004",name:"Kavin Kumar",email:"kavin@example.com",phone:"+91 99887 76655",department:"Operations",role:"Team Coordinator",joinDate:"2022-08-01",salary:29000,status:"Inactive"}
+];
+
+let staff = loadStaff();
+
+function loadStaff() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === null ? sampleStaff : JSON.parse(saved);
+  } catch {
+    return sampleStaff;
+  }
+}
+function saveStaff() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(staff));
+}
+function makeId() {
+  const highest = staff.reduce((max, person) => {
+    const number = Number(String(person.id).replace("STF-", "")) || 1000;
+    return Math.max(max, number);
+  }, 1000);
+  return `STF-${highest + 1}`;
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+function initials(name) {
+  return name.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase();
+}
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value + "T00:00:00");
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+}
+function render() {
+  const query = $("searchInput").value.trim().toLowerCase();
+  const department = $("departmentFilter").value;
+  const status = $("statusFilter").value;
+  const filtered = staff.filter(person => {
+    const matchesQuery = [person.name,person.id,person.email,person.department,person.role].some(value => String(value).toLowerCase().includes(query));
+    return matchesQuery && (!department || person.department === department) && (!status || person.status === status);
+  });
+
+  $("staffTable").innerHTML = filtered.map(person => `
+    <tr>
+      <td><div class="person"><span class="avatar">${escapeHTML(initials(person.name))}</span><span><b>${escapeHTML(person.name)}</b><small>${escapeHTML(person.id)} · ${escapeHTML(person.email)}</small></span></div></td>
+      <td>${escapeHTML(person.department)}</td><td>${escapeHTML(person.role)}</td><td>${formatDate(person.joinDate)}</td>
+      <td><span class="status status-${person.status.toLowerCase().replaceAll(" ","-")}">${escapeHTML(person.status)}</span></td>
+      <td><button class="action-btn" data-edit="${escapeHTML(person.id)}">Edit</button><button class="action-btn delete" data-delete="${escapeHTML(person.id)}">Delete</button></td>
+    </tr>`).join("");
+
+  $("emptyState").hidden = filtered.length !== 0;
+  $("totalCount").textContent = staff.length;
+  $("activeCount").textContent = staff.filter(p => p.status === "Active").length;
+  $("leaveCount").textContent = staff.filter(p => p.status === "On Leave").length;
+  $("departmentCount").textContent = new Set(staff.map(p => p.department.trim().toLowerCase()).filter(Boolean)).size;
+  updateDepartmentOptions();
+}
+function updateDepartmentOptions() {
+  const select = $("departmentFilter");
+  const selected = select.value;
+  const departments = [...new Set(staff.map(p => p.department).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  select.innerHTML = '<option value="">All departments</option>' + departments.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("");
+  if (departments.includes(selected)) select.value = selected;
+}
+function clearForm() {
+  $("staffForm").reset();
+  $("editId").value = "";
+  $("formTitle").textContent = "Add a staff member";
+  $("saveBtn").textContent = "Save staff member";
+  $("message").textContent = "";
+}
+function showForm() {
+  $("add-staff").scrollIntoView({behavior:"smooth"});
+  $("name").focus({preventScroll:true});
+}
+function editStaff(id) {
+  const person = staff.find(p => p.id === id);
+  if (!person) return;
+  $("editId").value = person.id;
+  $("name").value = person.name;
+  $("email").value = person.email;
+  $("phone").value = person.phone;
+  $("department").value = person.department;
+  $("role").value = person.role;
+  $("joinDate").value = person.joinDate;
+  $("salary").value = person.salary;
+  $("status").value = person.status;
+  $("formTitle").textContent = "Update staff details";
+  $("saveBtn").textContent = "Update staff member";
+  $("message").textContent = "";
+  showForm();
+}
+$("staffForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const editId = $("editId").value;
+  const record = {
+    id: editId || makeId(),
+    name: $("name").value.trim(),
+    email: $("email").value.trim(),
+    phone: $("phone").value.trim(),
+    department: $("department").value.trim(),
+    role: $("role").value.trim(),
+    joinDate: $("joinDate").value,
+    salary: Number($("salary").value),
+    status: $("status").value
+  };
+  const duplicate = staff.some(p => p.email.toLowerCase() === record.email.toLowerCase() && p.id !== editId);
+  if (duplicate) {
+    $("message").textContent = "That email address is already registered.";
+    $("message").style.color = "#bd5555";
+    return;
+  }
+  if (editId) staff = staff.map(p => p.id === editId ? record : p);
+  else staff.push(record);
+  saveStaff();
+  render();
+  clearForm();
+  $("message").textContent = editId ? "Staff record updated successfully." : `Staff member added. New ID: ${record.id}`;
+  $("message").style.color = "#258b6b";
+});
+$("staffTable").addEventListener("click", event => {
+  const editButton = event.target.closest("[data-edit]");
+  const deleteButton = event.target.closest("[data-delete]");
+  if (editButton) editStaff(editButton.dataset.edit);
+  if (deleteButton) {
+    const person = staff.find(p => p.id === deleteButton.dataset.delete);
+    if (person && confirm(`Delete ${person.name}'s staff record?`)) {
+      staff = staff.filter(p => p.id !== person.id);
+      saveStaff();
+      render();
+    }
+  }
+});
+["searchInput","departmentFilter","statusFilter"].forEach(id => $(id).addEventListener(id === "searchInput" ? "input" : "change", render));
+["topAdd","panelAdd"].forEach(id => $(id).addEventListener("click", () => { clearForm(); showForm(); }));
+$("resetBtn").addEventListener("click", () => setTimeout(clearForm, 0));
+
+function exportCSV() {
+  if (!staff.length) { alert("There are no staff records to export."); return; }
+  const columns = ["id","name","email","phone","department","role","joinDate","salary","status"];
+  const rows = [columns, ...staff.map(person => columns.map(key => person[key]))];
+  const csv = rows.map(row => row.map(value => `"${String(value ?? "").replaceAll('"','""')}"`).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "smartstaff-employees.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+$("exportBtn").addEventListener("click", exportCSV);
+$("exportTable").addEventListener("click", exportCSV);
+$("today").textContent = new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+render();
